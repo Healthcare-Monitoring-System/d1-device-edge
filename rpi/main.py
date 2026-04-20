@@ -24,12 +24,12 @@ def handle_message(client, userdata, msg):
         timestamp = datetime.now().isoformat()
 
         # Print raw and processed data for debugging
-        print("\n=== RAW DATA ===")
+        print("\nRAW DATA")
         print(f"IR: {ir} | RED: {red} | Temp: {temp}")
-        print("=== PROCESSED DATA ===")
+        print("PROCESSED DATA")
         print(f"BPM: {bpm} | SpO2: {spo2} | Temp: {temp}")
 
-        # Only save/send if both BPM and SpO2 are valid
+        # Only send if both BPM and SpO2 are valid
         if bpm is not None and spo2 is not None:
             # Save to SQLite (offline buffer)
             insert(timestamp, bpm, spo2, temp)

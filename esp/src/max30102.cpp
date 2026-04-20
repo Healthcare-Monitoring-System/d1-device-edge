@@ -47,10 +47,8 @@ void max30102_init() {
     writeRegister(REG_MODE_CONFIG, 0x40);
     delay(100);
 
-    // SpO2 mode (Red + IR)
     writeRegister(REG_MODE_CONFIG, 0x03);
 
-    // SPO2 config: sample rate + ADC range
     writeRegister(REG_SPO2_CONFIG, 0x27);
 
     // LED brightness
@@ -58,7 +56,7 @@ void max30102_init() {
     writeRegister(REG_LED2_PA, 0x24); // IR
 }
 
-// Read one sample and store in rolling buffer
+// Read one sample and store in buffer
 MaxData max30102_read() {
     MaxData data = {0, 0};
 

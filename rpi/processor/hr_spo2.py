@@ -29,11 +29,10 @@ class Processor:
     def process(self, red, ir):
         now = time.time() * 1000  # current time in ms
 
-        # -------- DC removal --------
         self.dc_ir = self.dc_alpha * self.dc_ir + (1 - self.dc_alpha) * ir
         ac_ir = ir - self.dc_ir
 
-        # -------- SpO2 calculation --------
+        #SpO2 calculation
         self.ir_samples.append(ir)
         self.red_samples.append(red)
         spo2 = None
@@ -55,7 +54,7 @@ class Processor:
                 spo2 = 110 - 25 * R
                 spo2 = max(0, min(100, spo2))
 
-        # -------- BPM calculation --------
+        # BPM calculation
         if finger_detected:
             # Initialize BPM to 70 when finger is first detected
             if self.bpm is None:
@@ -65,13 +64,13 @@ class Processor:
                 delta = now - self.last_time
                 # Scale delta to approximate real beat interval
                 scaled_delta = delta * self.SAMPLE_SCALE
-                if 300 < scaled_delta < 2000:  # ~30–200 BPM
+                if 300 < scaled_delta < 2000: 
                     instant_bpm = 60000.0 / scaled_delta
-                    # EMA smoothing
+                    
                     self.bpm = 0.7 * self.bpm + 0.3 * instant_bpm
 
             self.last_time = now
-            # Clamp BPM
+            
             self.bpm = max(self.MIN_BPM, min(self.MAX_BPM, self.bpm))
         else:
             # No finger detected

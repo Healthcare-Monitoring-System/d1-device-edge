@@ -3,7 +3,7 @@ import json
 from kafka import KafkaProducer
 from config import KAFKA_BROKER, KAFKA_TOPIC
 
-# ---------------- Dynamic certs path ----------------
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CERTS_DIR = os.path.join(BASE_DIR, "certs")
 
@@ -11,7 +11,7 @@ CA_FILE = os.path.join(CERTS_DIR, "ca.pem")
 CERT_FILE = os.path.join(CERTS_DIR, "service.cert")
 KEY_FILE = os.path.join(CERTS_DIR, "service.key")
 
-# ---------------- Kafka producer ----------------
+#Kafka producer
 producer = KafkaProducer(
     bootstrap_servers=KAFKA_BROKER,
     security_protocol="SSL",
