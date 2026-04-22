@@ -39,3 +39,4 @@ float ds18b20_readTemperature() {
     int16_t rawTemp = (data[1] << 8) | data[0];
     return (float)rawTemp / 16.0;
 }
+
