@@ -9,8 +9,8 @@ bool mqtt_connected = false;
 
 void connect_wifi_nonblocking() {
     if (WiFi.status() != WL_CONNECTED) {
-        WiFi.begin(WIFI_SSID, WIFI_PASS);
         Serial.println("Connecting to Wi-Fi...");
+        Serial.println(WiFi.status());
         return; // try again in loop
     }
     if (!wifi_connected) {
@@ -34,6 +34,7 @@ void connect_mqtt_nonblocking() {
 void mqtt_init() {
     WiFi.begin(WIFI_SSID, WIFI_PASS);
     client.setServer(MQTT_BROKER, MQTT_PORT);
+    
 }
 
 void mqtt_loop() {
