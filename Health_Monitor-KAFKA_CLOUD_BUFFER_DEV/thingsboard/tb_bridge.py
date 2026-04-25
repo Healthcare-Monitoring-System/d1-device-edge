@@ -48,13 +48,16 @@ def on_local_message(client, userdata, msg):
     try:
         data = json.loads(msg.payload.decode())
 
-        # Forward telemetry to ThingsBoard
+        # Forward derived telemetry to ThingsBoard
         tb_client.publish(TB_TELEMETRY_TOPIC, json.dumps({
-            "raw":       data.get("raw"),
-            "filtered":  data.get("filtered"),
-            "bpm":       data.get("bpm"),
-            "peak":      data.get("peak"),
-            "timestamp": data.get("timestamp")
+            "pulse":        data.get("pulse"),
+            "blood_oxygen": data.get("blood_oxygen"),
+            "temperature":  data.get("temperature"),
+            "accel":        data.get("accel", {}),
+            "gyro":         data.get("gyro", {}),
+            "IsFalling":    data.get("IsFalling"),
+            "IsMoving":     data.get("IsMoving"),
+            "timestamp":    data.get("timestamp")
         }))
 
         print(f"→ ThingsBoard: {data}")
