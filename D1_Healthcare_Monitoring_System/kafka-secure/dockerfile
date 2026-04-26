@@ -1,0 +1,15 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN pip install paho-mqtt kafka-python
+
+# Copy producer
+COPY kafka-secure/producer.py .
+
+# Copy buffer module so "from buffer.buffer import save_to_buffer" works
+COPY buffer/buffer.py ./buffer/buffer.py
+COPY buffer/db.py ./buffer/db.py
+RUN touch ./buffer/__init__.py
+
+CMD ["python", "producer.py"]

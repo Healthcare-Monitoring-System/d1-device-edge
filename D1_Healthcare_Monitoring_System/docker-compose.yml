@@ -1,0 +1,72 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto
+    restart: always
+    container_name: mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  processor:
+    build: ./processor
+    restart: always
+    container_name: processor
+    depends_on:
+      - mosquitto
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - buffer_data:/app/data
+
+  kafka-producer:
+    build:
+      context: . # project root — needed to reach buffer/
+      dockerfile: kafka-secure/dockerfile
+    restart: always
+    container_name: kafka-producer
+    depends_on:
+      - mosquitto
+      - processor
+    env_file:
+      - .env
+    volumes:
+      - ./kafka-secure/aiven:/certs:ro
+      - buffer_data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+      - AIVEN_SSL_CAFILE=/certs/ca.pem
+      - AIVEN_SSL_CERTFILE=/certs/client.pem
+      - AIVEN_SSL_KEYFILE=/certs/client-key.pem
+
+  retry-worker:
+    build: ./buffer
+    restart: always
+    container_name: retry-worker
+    depends_on:
+      - kafka-producer
+    env_file:
+      - .env # was missing — needed for Kafka creds
+    volumes:
+      - ./kafka-secure/aiven:/certs:ro # was missing — needed for SSL certs
+      - buffer_data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+      - AIVEN_SSL_CAFILE=/certs/ca.pem
+      - AIVEN_SSL_CERTFILE=/certs/client.pem
+      - AIVEN_SSL_KEYFILE=/certs/client-key.pem
+
+  # ─── ThingsBoard Cloud Bridge ──────────────────────────
+  thingsboard-bridge:
+    build: ./thingsboard
+    container_name: thingsboard-bridge
+    depends_on:
+      - mosquitto
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped # auto-reconnect if TB cloud drops
+
+volumes:
+  buffer_data:
